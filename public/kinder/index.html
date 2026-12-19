@@ -103,7 +103,8 @@ h1 span{-webkit-text-stroke:2px #fff;paint-order:stroke fill}
 .bal{height:84%;width:auto;margin-top:6%}
 .let{font-size:calc(var(--s) * .6);font-weight:700;line-height:1}
 .pic{position:absolute;right:7%;bottom:5%;font:calc(var(--s) * .2)/1 var(--emoji)}
-.one .pic{font-size:calc(var(--s) * .24)}
+.one .let{font-size:calc(var(--s) * .42)}
+.one .pic{position:static;font-size:calc(var(--s) * .32);margin-top:3%}
 .num{font-size:calc(var(--s) * .5);font-weight:700;line-height:1}
 .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--s) * .025);width:52%;margin-top:4%}
 .dots i{width:calc(var(--s) * .075);height:calc(var(--s) * .075);border-radius:50%}
@@ -243,10 +244,10 @@ details li{margin:6px 0}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ph">
     <h2 id="ph">Für Eltern</h2>
     <p id="stat"></p>
+    <div class="row"><span>Schwierigkeit</span><div class="seg" data-k="level"><button data-v="1">Ganz leicht</button><button data-v="2">Fragen, 2 Bilder</button><button data-v="3">Fragen, 3 Bilder</button></div></div>
     <div class="row"><span>Spielzeit</span><div class="seg" data-k="min"><button data-v="3">3 Min.</button><button data-v="5">5 Min.</button><button data-v="10">10 Min.</button></div></div>
     <div class="row"><span>Farben</span><div class="seg" data-k="colors"><button data-v="4">4 Grundfarben</button><button data-v="8">8 Farben</button></div></div>
     <div class="row"><span>Zahlen bis</span><div class="seg" data-k="num"><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div></div>
-    <div class="row"><span>Bilder pro Frage</span><div class="seg" data-k="choices"><button data-v="2">2</button><button data-v="3">3</button></div></div>
     <div class="acts">
       <button id="resume" class="pri">Weiterspielen</button>
       <button id="tomenu">Zur Auswahl</button>
@@ -261,7 +262,10 @@ details li{margin:6px 0}
         <li>Ohne Browserleiste spielen: iPad: Teilen → „Zum Home-Bildschirm“. Android/Chrome: Menü → „Zum Startbildschirm hinzufügen“.</li>
         <li>Damit das Kind im Spiel bleibt: iPad „Geführter Zugriff“ (Einstellungen → Bedienungshilfen), Android „App-Fixierung“.</li>
         <li>Ist die Spielzeit um, wird die laufende Aufgabe noch fertig gespielt, dann geht die Sonne schlafen.</li>
-        <li>Falsch tippen gibt es nicht: Das Spiel sagt dann, was angetippt wurde, und die richtige Karte leuchtet als Hilfe.</li>
+        <li>„Ganz leicht“: Es ist immer nur ein großes Bild zu sehen, und egal wo das Kind hintippt, es passiert etwas. Falsch geht nicht. Beim Zählen zählt jeder Tipp das nächste Bild.</li>
+        <li>„Fragen“ ist für später: Dann soll das Kind das richtige von 2 oder 3 Bildern finden. Tippt es daneben, sagt das Spiel, was angetippt wurde, und die richtige Karte leuchtet.</li>
+        <li>Nur ein Finger zählt: Liegen zwei Finger oder die ganze Hand auf, passiert nichts, bis alle Finger wieder weg sind. Ein Tipp zählt beim Loslassen.</li>
+        <li>Wischgesten mit mehreren Fingern, die das iPad selbst auswertet (z. B. zurück zum Home-Bildschirm), kann eine Webseite nicht sperren. Dafür hilft „Geführter Zugriff“.</li>
         <li>Die Sonne oder die Sprechblase antippen: Die Frage wird wiederholt.</li>
       </ul>
     </details>
@@ -281,11 +285,13 @@ const store={
   get(k,d){try{const v=localStorage.getItem('kunterbunt.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('kunterbunt.'+k,JSON.stringify(v))}catch(e){}}
 };
-const S=Object.assign({min:5,colors:4,num:3,choices:2},store.get('settings',{}));
+// level 1 = ganz leicht (immer nur ein Bild, nichts kann falsch sein), 2/3 = Fragen mit 2 oder 3 Bildern
+const S=Object.assign({min:5,colors:4,num:3,level:1},store.get('settings',{}));
+delete S.choices;
 
 /* ---------- Inhalte ---------- */
 const INK=['#e8322f','#1f6fe0','#2ea84a','#ff7a1a','#8e44c9','#e0408a'];
-const PRAISE=['Super!','Toll!','Prima!','Ja, genau!','Klasse!','Juhu!','Sehr gut!'];
+const PRAISE=['Super!','Toll!','Prima!','Juhu!','Klasse!','Hurra!'];
 const praise=()=>PRAISE[rnd(PRAISE.length)];
 const NUMW=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn'];
 
@@ -342,7 +348,7 @@ const MODES={
   farben:{
     title:['Farben!'], pool:()=>COLORS.slice(0,S.colors), fly:true,
     label:c=>c.name, art:c=>balloon(c.hex),
-    intro:c=>[`Der Ballon ist ${c.pred}. Tipp drauf!`],
+    intro:c=>[`${c.name}! Tipp drauf!`],
     introWin:c=>[`${praise()} ${c.name}!`],
     ask:c=>[`Wo ist der ${c.adj} Ballon?`],
     yes:c=>[`${praise()} Der Ballon ist ${c.pred}.`],
@@ -352,8 +358,8 @@ const MODES={
     title:['Buchstaben!'], pool:()=>LETTERS,
     label:l=>`${l.ch} wie ${l.word}`,
     art:l=>`<span class="let" style="color:${l.hex}">${l.ch}</span><span class="pic">${l.pic}</span>`,
-    intro:l=>[`Das ist das ${l.ch}. ${l.ch} wie ${l.word}! Tipp drauf!`,`Das ist das ${l.sp}. ${l.sp} wie ${l.word}! Tipp drauf!`],
-    introWin:l=>[`${praise()} ${l.ch} wie ${l.word}!`,`${praise()} ${l.sp} wie ${l.word}!`],
+    intro:l=>[`${l.ch} wie ${l.word}!`,`${l.sp} wie ${l.word}!`],
+    introWin:l=>[`${l.word}! ${praise()}`],
     ask:l=>[`Wo ist das ${l.ch}?`,`Wo ist das ${l.sp}?`],
     yes:l=>[`${praise()} ${l.ch} wie ${l.word}!`,`${praise()} ${l.sp} wie ${l.word}!`],
     no:(x,l)=>[`Das ist das ${x.ch}, ${x.ch} wie ${x.word}. Wo ist das ${l.ch}?`,`Das ist das ${x.sp}, ${x.sp} wie ${x.word}. Wo ist das ${l.sp}?`]
@@ -420,8 +426,6 @@ function say(text,spoken){
 }
 function hush(){ if(synth) try{synth.cancel()}catch(e){} }
 function repeat(){ if(lastSay&&(screen==='play'||screen==='menu')){ cheer(); say(...lastSay) } }
-mas.addEventListener('pointerdown',repeat);
-bub.addEventListener('pointerdown',repeat);
 function cheer(){ mas.classList.remove('cheer'); void mas.offsetWidth; mas.classList.add('cheer') }
 
 /* ---------- Effekte ---------- */
@@ -458,14 +462,50 @@ function bigNum(n){ const b=$('#big'); b.textContent=n; b.classList.remove('go')
 let screen='start', gen=0, lock=false, onTap=null, M=null, queue=[], prev=null, lastThing=null;
 function show(s){ screen=s; body.dataset.s=s; $$('.scr').forEach(e=>e.classList.toggle('on',e.id===s)) }
 const tap=()=>new Promise(r=>{onTap=r});
-function hit(e){
-  const c=e.target.closest('.card,.obj');
-  if(!c||lock||!onTap) return;
-  e.preventDefault();
+
+/* ---------- Nur ein Finger ---------- */
+// Ein Tipp zählt erst beim Loslassen, und nur, wenn während der ganzen Berührung
+// kein zweiter Finger (oder Handballen) auf dem Bildschirm lag. Liegen mehrere
+// Finger auf, passiert nichts, bis alle wieder weg sind.
+const touches=new Map(); let multi=false, anywhere=false, ready=0;
+function clearTouches(){ touches.clear(); multi=false }
+addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&e.isPrimary) clearTouches(); // erster Finger: hängengebliebene Einträge verwerfen
+  touches.set(e.pointerId,{t:e.target,x:e.clientX,y:e.clientY});
+  if(touches.size>1) multi=true;
+},true);
+addEventListener('pointerup',e=>{
+  const d=touches.get(e.pointerId); touches.delete(e.pointerId);
+  const was=multi; if(!touches.size) multi=false;
+  if(d&&!was&&par.hidden) tapOn(d.t,d.x,d.y);
+},true);
+addEventListener('pointercancel',e=>{ touches.delete(e.pointerId); if(!touches.size) multi=false },true);
+addEventListener('blur',clearTouches);
+
+function tapOn(t,x,y){
+  if(t.closest('#gear')) return;
+  if(t.closest('#mas,#bub')) return repeat();
+  const tile=t.closest('.tile'); if(tile) return pick(tile);
+  if(screen==='play') stageTap(t,x,y);
+}
+function nearest(x,y){
+  let best=null, bd=Infinity;
+  stage.querySelectorAll('.obj:not(.done)').forEach(o=>{
+    const r=o.getBoundingClientRect(), d=(r.left+r.width/2-x)**2+(r.top+r.height/2-y)**2;
+    if(d<bd){bd=d;best=o}
+  });
+  return best;
+}
+function stageTap(t,x,y){
+  if(lock||!onTap||performance.now()<ready) return;
+  let c=t.closest('#stage .card,#stage .obj');
+  // Zählen: jeder Tipp zählt das nächste Bild; ein Bild allein: überall tippen geht
+  if(stage.classList.contains('objs')){ if(!c||c.classList.contains('done')) c=nearest(x,y) }
+  else if(!c&&anywhere) c=stage.querySelector('.card');
+  if(!c) return;
   const f=onTap; onTap=null; f(c);
 }
-stage.addEventListener('pointerdown',hit);
-stage.addEventListener('click',e=>{ if(e.detail===0) hit(e) }); // Tastatur
+stage.addEventListener('click',e=>{ if(e.detail===0) stageTap(e.target,0,0) }); // Tastatur
 
 function next(){
   const pool=M.pool();
@@ -491,16 +531,17 @@ async function win(el,ph){
 
 async function intro(it,tok){
   const [c]=cards([it],true);
-  c.classList.add('hint');
+  c.classList.add('hint'); anywhere=true; ready=performance.now()+700;
   say(...M.intro(it));
   await tap(); if(tok!==gen) return;
   await win(c,M.introWin(it));
 }
 
 async function find(it,tok){
-  const others=shuffle(M.pool().filter(x=>x!==it)).slice(0,S.choices-1);
+  const others=shuffle(M.pool().filter(x=>x!==it)).slice(0,S.level-1);
   const items=shuffle([it,...others]);
   const cs=cards(items,false);
+  anywhere=false; ready=performance.now()+400;
   say(...M.ask(it));
   for(;;){
     const c=await tap(); if(tok!==gen) return;
@@ -529,7 +570,8 @@ async function count(it,tok){
   stage.className='objs';
   stage.innerHTML=`<div class="grid">${Array.from({length:n},()=>`<button class="obj" style="--r:${rnd(17)-8}deg" aria-label="${th.one}">${th.pic}</button>`).join('')}</div>`;
   layoutObjs();
-  say(n===1?`Tipp auf ${th.acc}!`:`Zähl mit! Tipp auf alle ${th.many}.`);
+  ready=performance.now()+500;
+  say(n===1?`Tipp auf ${th.acc}!`:'Zähl mit!');
   let k=0;
   while(k<n){
     const o=await tap(); if(tok!==gen) return;
@@ -547,10 +589,12 @@ async function startMode(m){
   stage.className=''; stage.innerHTML='';
   show('play');
   await say(...M.title); if(tok!==gen) return;
-  for(let left=3;left>0&&!timeUp;left--){
+  const easy=S.level<2;
+  for(let left=easy&&!M.count?5:3;left>0&&!timeUp;left--){
     const it=next();
     if(M.count) await count(it,tok); else await intro(it,tok);
     if(tok!==gen) return;
+    if(easy) continue;
     await find(it,tok);
     if(tok!==gen) return;
   }
@@ -566,16 +610,13 @@ function toMenu(first){
   show('menu');
   say(first?'Hallo! Was möchtest du spielen?':'Was möchtest du jetzt spielen?');
 }
-$$('.tile').forEach(t=>{
-  const pick=e=>{
-    if(screen!=='menu'||lock) return;
-    e.preventDefault(); lock=true; sfx.pop();
-    t.classList.remove('win'); void t.offsetWidth; t.classList.add('win');
-    setTimeout(()=>{t.classList.remove('win'); startMode(t.dataset.m)},350);
-  };
-  t.addEventListener('pointerdown',pick);
-  t.addEventListener('click',e=>{ if(e.detail===0) pick(e) });
-});
+function pick(t){
+  if(screen!=='menu'||lock) return;
+  lock=true; sfx.pop();
+  t.classList.remove('win'); void t.offsetWidth; t.classList.add('win');
+  setTimeout(()=>{t.classList.remove('win'); startMode(t.dataset.m)},350);
+}
+$$('.tile').forEach(t=>t.addEventListener('click',e=>{ if(e.detail===0) pick(t) })); // Tastatur
 
 function end(){
   gen++; lock=false; onTap=null;
@@ -621,8 +662,9 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) hush(); e
 /* ---------- Eltern-Bereich ---------- */
 let holdT=0, hintT=0;
 gear.addEventListener('pointerdown',e=>{
-  e.preventDefault(); gear.classList.add('hold');
-  clearTimeout(holdT); holdT=setTimeout(()=>{gear.classList.remove('hold');openPanel()},2000);
+  e.preventDefault(); if(touches.size>1) return;
+  gear.classList.add('hold');
+  clearTimeout(holdT); holdT=setTimeout(()=>{gear.classList.remove('hold'); if(!multi) openPanel()},2000);
 });
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,()=>{
   if(!gear.classList.contains('hold')) return;

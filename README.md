@@ -31,9 +31,12 @@ Network-URL aus dem Terminal auf dem Handy öffnen (gleiches WLAN). `localhost` 
 
 ## Kunterbunt – Lernspiel für Kleinkinder
 
-Ein zweites, eigenständiges Spiel liegt in `public/kinder/` (eine einzige HTML-Datei, ohne Build). Gedacht für ca. 2-Jährige am Tablet: Farben (Luftballons), Buchstaben (A wie Apfel) und Zahlen (Mitzählen). Alles wird auf Deutsch vorgesprochen; Falschtippen wird nicht bestraft.
+Ein zweites, eigenständiges Spiel liegt in `public/kinder/` (eine einzige HTML-Datei, ohne Build). Gedacht für Kinder um 2 Jahre am Tablet: Farben (Luftballons), Buchstaben (A wie Apfel) und Zahlen (Mitzählen). Alles wird auf Deutsch vorgesprochen.
+
+- Standard „Ganz leicht“: immer nur ein großes Bild, Tippen irgendwo genügt, falsch geht nicht. „Fragen“ mit 2 oder 3 Bildern ist für später.
+- Nur ein Finger zählt: Liegen mehrere Finger oder die Hand auf, passiert nichts, bis alle wieder weg sind.
 
 - Adresse nach dem Deploy: `https://xiro-96.github.io/Game/kinder/`
-- Eltern-Einstellungen: Zahnrad oben rechts **2 Sekunden gedrückt halten** (Spielzeit 3/5/10 Min., Farben, Zahlen bis 3/5/10, 2 oder 3 Bilder pro Frage).
+- Eltern-Einstellungen: Zahnrad oben rechts **2 Sekunden gedrückt halten** (Schwierigkeit, Spielzeit 3/5/10 Min., Farben, Zahlen bis 3/5/10).
 - Nach der Spielzeit geht die Sonne schlafen und das Spiel ist zu Ende.
 - Lokal testen: `npm run dev`, dann `/kinder/index.html` öffnen.
